@@ -7,12 +7,14 @@
 </head>
 <body>
   <h1>O que é que o meu animal diz?</h1>
-  <p>Carrega no botão e grava o som durante 3 a 5 segundos.</p>
+  <p>Carrega no botão e grava o som durante 5 segundos.</p>
 
   <button id="gravar">Gravar</button>
   <p id="estado"></p>
   <audio id="resultado" controls></audio>
   <h2 id="frase"></h2>
+  <button id="partilhar" hidden>Partilhar resultado</button>
+  <p id="copiado"></p>
 
   <script>
     const frases = [
@@ -21,13 +23,17 @@
       "Estou feliz, mas não vou admitir.",
       "Dá-me atenção agora, por favor.",
       "Isto é o meu território. Eu decido.",
-      "Estou a ter um dia difícil."
+      "Estou a ter um dia difícil.",
+      "Abre a porta. Agora.",
+      "Quem me deixou sozinho hoje?"
     ];
 
     const botao = document.getElementById("gravar");
     const estado = document.getElementById("estado");
     const resultado = document.getElementById("resultado");
     const frase = document.getElementById("frase");
+    const partilhar = document.getElementById("partilhar");
+    const copiado = document.getElementById("copiado");
 
     botao.addEventListener("click", async () => {
       try {
@@ -41,15 +47,31 @@
           resultado.src = URL.createObjectURL(som);
           estado.textContent = "Gravação pronta. Carrega em play para ouvir.";
           frase.textContent = frases[Math.floor(Math.random() * frases.length)];
+          partilhar.hidden = false;
+          copiado.textContent = "";
           stream.getTracks().forEach((t) => t.stop());
         };
 
         frase.textContent = "";
+        partilhar.hidden = true;
         gravador.start();
         estado.textContent = "A gravar... (5 segundos)";
         setTimeout(() => gravador.stop(), 5000);
       } catch (erro) {
         estado.textContent = "Não consegui aceder ao microfone. Verifica as permissões.";
+      }
+    });
+
+    partilhar.addEventListener("click", async () => {
+      const texto = `O meu animal diz: "${frase.textContent}"`;
+      const link = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "O meu animal diz", text: texto, url: link });
+        } catch (e) {}
+      } else {
+        await navigator.clipboard.writeText(`${texto} ${link}`);
+        copiado.textContent = "Texto copiado. Cola onde quiseres.";
       }
     });
   </script>
